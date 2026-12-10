@@ -22,6 +22,81 @@ int is_mul(int M, int N, int A[N][M], int B[M][N], int C[N][N]);
 char mul_submit_desc[] = "Multiply submission";
 void mul_submit(int M, int N, int A[N][M], int B[M][N], int C[N][N])
 {
+    int i, j, k;
+    int a0, a1, a2, v;
+    int c00, c01, c02, c03, c10, c11, c12, c13, c20, c21, c22, c23;
+    /* A 3-by-4 register tile: 12 sums + 3 A values + 1 B value. */
+    for (i = 0; i + 2 < N; i += 3) {
+        for (j = 0; j + 3 < N; j += 4) {
+            c00 = c01 = c02 = c03 = c10 = c11 = c12 = c13 = c20 = c21 = c22 = c23 = 0;
+            for (k = 0; k < M; ++k) {
+                a0 = A[i][k]; a1 = A[i+1][k]; a2 = A[i+2][k];
+                v = B[k][j+0];
+                c00 += a0 * v; c10 += a1 * v; c20 += a2 * v;
+                v = B[k][j+1];
+                c01 += a0 * v; c11 += a1 * v; c21 += a2 * v;
+                v = B[k][j+2];
+                c02 += a0 * v; c12 += a1 * v; c22 += a2 * v;
+                v = B[k][j+3];
+                c03 += a0 * v; c13 += a1 * v; c23 += a2 * v;
+            }
+            C[i+0][j+0] = c00; C[i+0][j+1] = c01; C[i+0][j+2] = c02; C[i+0][j+3] = c03;
+            C[i+1][j+0] = c10; C[i+1][j+1] = c11; C[i+1][j+2] = c12; C[i+1][j+3] = c13;
+            C[i+2][j+0] = c20; C[i+2][j+1] = c21; C[i+2][j+2] = c22; C[i+2][j+3] = c23;
+        }
+        for (; j < N; ++j) {
+            c00 = c10 = c20 = 0;
+            for (k = 0; k < M; ++k) {
+                v = B[k][j];
+                c00 += A[i][k] * v;
+                c10 += A[i+1][k] * v;
+                c20 += A[i+2][k] * v;
+            }
+            C[i][j] = c00; C[i+1][j] = c10; C[i+2][j] = c20;
+        }
+    }
+    /* Reuse each B value across the final pair of rows as well. */
+    for (; i + 1 < N; i += 2) {
+        for (j = 0; j + 3 < N; j += 4) {
+            c00 = c01 = c02 = c03 = c10 = c11 = c12 = c13 = 0;
+            for (k = 0; k < M; ++k) {
+                a0 = A[i][k]; a1 = A[i+1][k];
+                v = B[k][j]; c00 += a0*v; c10 += a1*v;
+                v = B[k][j+1]; c01 += a0*v; c11 += a1*v;
+                v = B[k][j+2]; c02 += a0*v; c12 += a1*v;
+                v = B[k][j+3]; c03 += a0*v; c13 += a1*v;
+            }
+            C[i][j] = c00; C[i][j+1] = c01;
+            C[i][j+2] = c02; C[i][j+3] = c03;
+            C[i+1][j] = c10; C[i+1][j+1] = c11;
+            C[i+1][j+2] = c12; C[i+1][j+3] = c13;
+        }
+        for (; j < N; ++j) {
+            c00 = c10 = 0;
+            for (k = 0; k < M; ++k) {
+                v = B[k][j];
+                c00 += A[i][k]*v; c10 += A[i+1][k]*v;
+            }
+            C[i][j] = c00; C[i+1][j] = c10;
+        }
+    }
+    for (; i < N; ++i) {
+        for (j = 0; j + 3 < N; j += 4) {
+            c00 = c01 = c02 = c03 = 0;
+            for (k = 0; k < M; ++k) {
+                a0 = A[i][k];
+                c00 += a0 * B[k][j]; c01 += a0 * B[k][j+1];
+                c02 += a0 * B[k][j+2]; c03 += a0 * B[k][j+3];
+            }
+            C[i][j] = c00; C[i][j+1] = c01;
+            C[i][j+2] = c02; C[i][j+3] = c03;
+        }
+        for (; j < N; ++j) {
+            c00 = 0;
+            for (k = 0; k < M; ++k) c00 += A[i][k] * B[k][j];
+            C[i][j] = c00;
+        }
+    }
 }
 
 /*

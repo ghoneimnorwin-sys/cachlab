@@ -17,3 +17,13 @@ trace.tmp
 __pycache__/
 *.dSYM
 .DS_Store
+
+# Local dependencies, downloaded references and verification executables
+.tools/
+source/
+course.html
+*.deb
+tmp/
+tests/matrix_check
+tests/solver_sweep
+results/linux-test-dir.txt

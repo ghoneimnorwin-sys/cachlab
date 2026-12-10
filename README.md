@@ -32,3 +32,33 @@ python3 driver.py -i 你的学号
 ```
 
 总评测覆盖四个部分，自动评测满分 110 分。完整实验规格见 [README.md](README.md)。
+
+## 本地实现与验证记录
+
+四部分已实现，中文报告见 [CacheLab_Report.pdf](CacheLab_Report.pdf)，内含真实终端评测截图。
+
+2026-12-10 在 WSL Ubuntu x86_64、GCC 15.2.0、Valgrind 3.26.0 下实测：
+
+| 项目 | 结果 |
+| --- | --- |
+| Part A | 35/35，verbose 与 64 位边界检查通过 |
+| 32×32 转置 | 288 misses |
+| 64×64 转置 | 1228 misses |
+| 61×67 转置 | 1993 misses |
+| 32×32 乘法 | 3748 misses |
+| Bonus | 默认公开练习编号 00000000000，10/10 |
+| 总分 | 110/110（本地练习评测） |
+
+原始输出位于 `results/driver.txt`，终端截图位于 `results/screenshots/terminal-final.png`。
+请使用自己的 11 位学号复测；本地练习结果不等同于助教隐藏缓存的正式评分。
+
+附加测试：
+
+```bash
+gcc -Wall -Werror -O2 tests/solver_sweep.c solver.c -o tests/solver_sweep
+./tests/solver_sweep
+gcc -Wall -Werror -O0 -fsanitize=address,undefined tests/matrix_check.c cachelab.c -o tests/matrix_check
+./tests/matrix_check
+```
+
+缓存独立模型覆盖 2430 种配置，最大 3053 次探测；矩阵检查覆盖 8 种尺寸、输入不变性和非零初始 C。
